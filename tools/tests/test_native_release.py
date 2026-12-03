@@ -19,7 +19,7 @@ script = next(step['run'] for step in steps if step.get('name') == 'Upload the p
 with tempfile.TemporaryDirectory() as tmp:
     path = Path(tmp)
     (path / 'policies_input.json').write_text(json.dumps([
-        {'name': 'native', 'run': ['python', '-m', 'player'], 'use_llm': True, 'llm_model': 'anthropic/claude-haiku-4.5'},
+        {'name': 'native', 'run': ['python', '-m', 'player'], 'use_llm': True, 'llm_model': 'anthropic/claude-haiku-5.5'},
         {'name': 'scripted', 'run': '/bin/baseline'},
     ]))
     (path / 'uvx').write_text('''#!/usr/bin/env python3
@@ -33,7 +33,7 @@ if 'upload-policy' in sys.argv:print('Upload complete: '+sys.argv[sys.argv.index
     commands = [json.loads(line) for line in (path / 'commands').read_text().splitlines()]
     uploads = [command for command in commands if 'upload-policy' in command]
     assert len(uploads) == 2
-    assert uploads[0][uploads[0].index('--llm-model')+1] == 'anthropic/claude-haiku-4.5'
+    assert uploads[0][uploads[0].index('--llm-model')+1] == 'anthropic/claude-haiku-5.5'
     assert '--use-llm' in uploads[0]
     assert '--use-llm' not in uploads[1]
     assert all('--use-bedrock' not in command for command in commands)
