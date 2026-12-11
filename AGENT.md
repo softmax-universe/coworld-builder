@@ -85,7 +85,7 @@ phase you landed on until the session ends or the run reaches phase 80 or 90.
 | 50 | `prompts/50-league.md` | you | both champions entrants; round triggered |
 | 60 | `prompts/60-verify.md` | verifier → judge | the definition-of-done checklist all-true |
 | 70 | `prompts/70-announce.md` | you | Discord message posted, id in STATE |
-| 75 | `prompts/75-atlas.md` | you | the coworld has a dot on `softmax.com/atlas` (PR opened) |
+| 75 | `prompts/75-atlas.md` | you | Atlas placement already present, PR recorded, or Fleet card filed |
 | 80 | `prompts/80-close.md` | you | summaries, LEARNINGS entry, run *Done*, idea completed |
 | 90 | `prompts/90-blocked.md` | you | run *Blocked*, human subtask filed |
 
