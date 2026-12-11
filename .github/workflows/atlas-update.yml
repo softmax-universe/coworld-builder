@@ -10,14 +10,9 @@
 #     -f slug=escrow -f label=Escrow -f x=512 -f y=470 -f region=commons \
 #     -f anchor=c -f run=2026-08-23-escrow
 #
-# It opens ONE pull request against softmax-universe/softmax and arms auto-merge. Every
+# It opens one pull request against softmax-universe/softmax and requests auto-merge. Every
 # dispatch branches from a fresh origin/main under a run-unique name, so a retry
 # is a new branch and never a force-push (AGENT.md hard rule 2).
-#
-# The PR approves itself (metta's auto-approve-ai-docs.yml covers atlas DATA
-# paths) but does not merge itself: metta merges through Graphite's queue, so a
-# human finishes it with `gt submit --merge-when-ready`. A queued merge appears
-# on GitHub as CLOSED with mergedAt: null -- that is a merge, not a rejection.
 #
 # It deliberately does NOT run fetch-ideas.mjs: that would pull unbuilt Coworld
 # Ideas cards into data/ideas.json, and build.mjs refuses to run while any of
@@ -186,7 +181,7 @@ jobs:
             exit 1
           fi
 
-      - name: Commit, open the PR, arm auto-merge
+      - name: Commit, open the PR, and request auto-merge
         id: pr
         run: |
           set -euo pipefail
@@ -215,15 +210,12 @@ jobs:
                   --title "atlas: $SLUG" --body "$BODY")
           echo "pr_url=$URL" >> "$GITHUB_OUTPUT"
           echo "status=pr_open" >> "$GITHUB_OUTPUT"
-          # Arm auto-merge, never --admin. auto-approve-ai-docs.yml gives an
-          # atlas-only diff its approving review, but metta lands PRs through
-          # Graphite's merge queue, which this job has no credential for: the
-          # last step is a human's `gt submit --merge-when-ready`. Arming --auto
-          # costs nothing and lands the PR the day that policy changes.
-          if gh pr merge "$URL" --squash --auto; then
-            echo "automerge=armed" >> "$GITHUB_OUTPUT"
+          # The queue sets the merge method. Keep squash for branches without a queue.
+          if gh pr merge "$URL" --squash --auto --match-head-commit "$(git rev-parse HEAD)"; then
+            echo "merge_request=submitted" >> "$GITHUB_OUTPUT"
           else
-            echo "automerge=failed" >> "$GITHUB_OUTPUT"
+            echo "merge_request=failed" >> "$GITHUB_OUTPUT"
+            echo "::warning::Auto-merge request failed. Check the existing pull request at $URL."
           fi
         env:
           SLUG: ${{ inputs.slug }}
@@ -242,7 +234,7 @@ jobs:
             "status": os.environ["STATUS"] or "failed",
             "branch": os.environ["BRANCH"],
             "pr_url": os.environ["PR_URL"],
-            "automerge": os.environ["AUTOMERGE"],
+            "merge_request": os.environ["MERGE_REQUEST"],
             "error": err.read_text().strip() if err.exists() else "",
             "dispatch_run_id": os.environ["RUN_ID"],
           }, indent=2))
@@ -255,7 +247,7 @@ jobs:
           STATUS: ${{ steps.pr.outputs.status }}
           BRANCH: ${{ steps.branch.outputs.branch }}
           PR_URL: ${{ steps.pr.outputs.pr_url }}
-          AUTOMERGE: ${{ steps.pr.outputs.automerge }}
+          MERGE_REQUEST: ${{ steps.pr.outputs.merge_request }}
           RUN_ID: ${{ github.run_id }}
 
       - uses: actions/upload-artifact@v4

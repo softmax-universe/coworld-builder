@@ -289,10 +289,11 @@ produced the accepted `release-result.json`. Phase 40 also copies that artifact 
 falls back to `gh run download <release_run_id> -n release-result`. `/tmp` never crosses a
 heartbeat.
 
-`atlas.status` is `pr_open` (the atlas PR is open with auto-merge armed), `already_placed` (the
-slug was on the map already), or `unplaced` (three dispatches failed; `atlas.reason` carries the
+`atlas.status` is `pr_open` (the atlas PR was created), `already_placed` (the slug was on the
+map already), or `unplaced` (three dispatches failed; `atlas.reason` carries the
 last error and a Fleet card names it). Any of the three means phase 75 is finished — it is the
-resume guard, and the run never opens a second atlas PR.
+resume guard, and the run never opens a second atlas PR. Phase 80 checks the PR's current merge
+status on GitHub when it closes out the run.
 
 `policies.champion1` / `champion2` / `fillers[]` are always `<name>:vN` **labels**, written by
 phase 40. `policies.filler_version_ids[]` holds the policy-version **UUIDs** phase 50 resolves

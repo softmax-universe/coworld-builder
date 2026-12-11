@@ -18,12 +18,32 @@ Owner: coordinator. This is the only phase that may complete the idea task.
    - the two champions with their leaderboard rows, and the fillers;
    - rounds completed and the verified replay URL;
    - the Discord message link;
-   - the atlas: `STATE.atlas.pr_url` and where it got to — re-read it once
-     (`gh pr view <url> --json state,mergedAt -q '.state'`) and say `merged`, `open (approved,
-     waiting on metta's merge queue — a human runs merge-when-ready)`, or, when
-     `STATE.atlas.status` is `unplaced`, name it under what was left undone together with the
-     Fleet card phase 75 filed. **`CLOSED` with `mergedAt: null` is how Graphite's queue merges in
-     metta — read that as merged, not as rejected.**
+   - the atlas status and the PR link if present. If `STATE.atlas.status` is `already_placed`,
+     say the coworld was already on the atlas. If it is `unplaced`, name the gap and the Fleet
+     card under what was left undone. Read GitHub once for any recorded PR, with `RUN` set to
+     `STATE.run`:
+     ```bash
+     PR_URL=$(jq -r '.atlas.pr_url' "runs/$RUN/STATE.json")
+     gh api graphql -F number="${PR_URL##*/}" -f query='
+       query($number: Int!) {
+         repository(owner: "softmax-universe", name: "softmax") {
+           pullRequest(number: $number) {
+             state
+             mergedAt
+             mergeQueueEntry { position }
+             autoMergeRequest { enabledAt }
+           }
+         }
+       }' --jq '.data.repository.pullRequest'
+     ```
+     - Report `merged` when GitHub returns `MERGED` and a `mergedAt` timestamp.
+     - Report `closed without a GitHub merge record` for `CLOSED` with `mergedAt: null`.
+     - For `OPEN`, report `in GitHub merge queue` when `mergeQueueEntry` is present. Otherwise,
+       report `open (auto-merge enabled)` if `autoMergeRequest` is present or
+       `open (auto-merge inactive)` if it is null. If the PR is still inactive, include any
+       request failure recorded in `log.md`.
+     - If the read fails or returns conflicting fields, report that the merge status could not be
+       verified.
    - what went wrong and how it was fixed (one line per phase that used a retry);
    - anything left undone, named explicitly — a silent TODO is failure, not completion.
 2. Post it as a comment on the **run task** and, condensed to 5 lines + links, on the **idea task**.

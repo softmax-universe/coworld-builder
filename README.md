@@ -48,7 +48,7 @@ every write, so any heartbeat can resume where the last one stopped.
 | 50 | `prompts/50-league.md` | coordinator | league, division, settings, champions, fillers, trigger | both champions entrants; round triggered |
 | 60 | `prompts/60-verify.md` | verifier → judge | `runs/<run>/VERIFY.md` with fetched evidence | the definition-of-done checklist all-true |
 | 70 | `prompts/70-announce.md` | coordinator | Discord message id | message posted, id in STATE |
-| 75 | `prompts/75-atlas.md` | coordinator | one PR against `softmax-universe/softmax` placing the coworld on `softmax.com/atlas` | PR opened (auto-merge armed), or the gap filed as a Fleet card |
+| 75 | `prompts/75-atlas.md` | coordinator | one PR against `softmax-universe/softmax` placing the coworld on `softmax.com/atlas` | placement already present, PR recorded, or Fleet card filed |
 | 80 | `prompts/80-close.md` | coordinator | summaries, `learnings/LEARNINGS.md` entry | run task *Done*, idea task completed |
 | 90 | `prompts/90-blocked.md` | coordinator | run task *Blocked*, subtask assigned to a human | used by any phase that exhausts its retry budget |
 

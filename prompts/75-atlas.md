@@ -106,7 +106,7 @@ every compile in this system — you decide, and GitHub Actions does the mechani
 
    | `.status` | what it means | what you do |
    |---|---|---|
-   | `pr_open` | the PR is open, approved automatically, and queued behind a human's merge-when-ready | record `pr_url`, go to 7 |
+   | `pr_open` | the workflow created a PR | record `pr_url`, go to 7 |
    | `already_placed` | the slug already had a `CITIES` line and the page was current | record it, go to 7 |
    | `failed` | `.error` names the step and the last 20 lines | step 8 |
 
@@ -120,20 +120,15 @@ every compile in this system — you decide, and GitHub Actions does the mechani
    `<UTC> 75 atlas pr=<url> status=<status>` and `<UTC> progress phase=75 marker=<pr url>`.
    Complete the phase-75 subtask on the run task and comment the PR url on it.
 
-   **Do not wait for the merge, and do not expect to be the one who merges it.**
-   `auto-approve-ai-docs.yml` in metta approves an atlas-only diff by itself (verified 2026-08-24),
-   and the workflow arms `--squash --auto`. But **metta lands every PR through Graphite's merge
-   queue** — `gh pr merge --auto` sits at `mergeStateStatus: BLOCKED` there no matter how green
-   CI is, and a queued merge shows up on GitHub as *CLOSED* with `mergedAt: null`, which is not a
-   failure. The sandbox has no Graphite credential, so the last step is a human's
-   `gt submit --merge-when-ready` (or the Merge-when-ready button). Record the PR and move on;
-   phase 80 reports it as `open (approved, waiting on the merge queue)`.
-   Never merge it by hand, never `gh pr merge --admin`, and **never add the `blessed` label**:
-   blessing is a human's, by policy.
+   The workflow requests GitHub auto-merge for the commit it pushed. GitHub handles admission to
+   Softmax's merge queue once the PR meets the requirements. Record `.merge_request` in the log
+   if present. `submitted` means the command succeeded. If it says `failed`, log the workflow run
+   link and the GitHub CLI error from the PR step. Continue to phase 80,
+   which checks the live PR once. Never dispatch again after a PR was created, merge it by hand,
+   use `gh pr merge --admin`, or add the human-owned `blessed` label.
 
-8. **When the workflow fails.** Read `.error`; each cause has one named fix, and each fix is a
-   **new dispatch** (every dispatch branches from a fresh `main` under a run-unique name — there is
-   no force-push here, ever, `AGENT.md` hard rule 2):
+8. **When the workflow fails before opening a PR.** Read `.error` and apply the fix below before
+   dispatching again. Every dispatch branches from a fresh `main` under a run-unique name:
 
    - `unplaced leagues (add them to cities in geography/cities.json): a, b` — other coworlds shipped and were
      never placed; the atlas cannot build until they are. Place them too: read each one's `name`
